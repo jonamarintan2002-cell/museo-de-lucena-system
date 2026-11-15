@@ -722,6 +722,102 @@ function getArtifactImageSource(
 // larawan galing sa "artifact_images" kapag dumating na.
 // =========================================================
 
+// =========================================================
+// ADDED (5/7): KUNIN ANG BUONG LARAWAN (may cache)
+// Ginagamit ng modal at ng prefetch. Kapag may kasalukuyang
+// kinukuha na, hindi na uulit ang Firestore read.
+// =========================================================
+
+const fullImagePromises =
+  new Map();
+
+
+function fetchFullImage(
+  artifactId
+) {
+
+  if (
+    fullImageCache.has(
+      artifactId
+    )
+  ) {
+
+    return Promise.resolve(
+      fullImageCache.get(
+        artifactId
+      )
+    );
+
+  }
+
+
+  if (
+    fullImagePromises.has(
+      artifactId
+    )
+  ) {
+
+    return fullImagePromises.get(
+      artifactId
+    );
+
+  }
+
+
+  const promise =
+    getDoc(
+      doc(
+        db,
+        IMAGE_COLLECTION,
+        artifactId
+      )
+    )
+      .then(
+        snapshot => {
+
+          const data =
+            snapshot.exists()
+              ? snapshot.data().imageData ||
+                ""
+              : "";
+
+
+          if (data) {
+
+            fullImageCache.set(
+              artifactId,
+              data
+            );
+
+          }
+
+
+          return data;
+
+        }
+      )
+      .finally(
+        () => {
+
+          fullImagePromises.delete(
+            artifactId
+          );
+
+        }
+      );
+
+
+  fullImagePromises.set(
+    artifactId,
+    promise
+  );
+
+
+  return promise;
+
+}
+
+
 async function loadFullImageForModal(
   artifact,
   token
@@ -729,42 +825,10 @@ async function loadFullImageForModal(
 
   try {
 
-    let fullImage =
-      fullImageCache.get(
+    const fullImage =
+      await fetchFullImage(
         artifact.id
-      ) ||
-      "";
-
-
-    if (!fullImage) {
-
-      const snapshot =
-        await getDoc(
-          doc(
-            db,
-            IMAGE_COLLECTION,
-            artifact.id
-          )
-        );
-
-
-      fullImage =
-        snapshot.exists()
-          ? snapshot.data().imageData ||
-            ""
-          : "";
-
-
-      if (fullImage) {
-
-        fullImageCache.set(
-          artifact.id,
-          fullImage
-        );
-
-      }
-
-    }
+      );
 
 
     // Kung ibang artifact na ang nakabukas, huwag nang ipakita.
@@ -1283,6 +1347,82 @@ clientArtifactGallery?.addEventListener(
 
 
 // =========================================================
+// ADDED (7/7): PREFETCH NG BUONG LARAWAN
+// Kukunin na ang buong larawan sa sandaling idikit ang
+// mouse (o hawakan ng daliri) ang card, bago pa pindutin
+// ang "View & Evaluate". Isang card lang bawat hover, kaya
+// hindi nauubos ang Firestore reads.
+// =========================================================
+
+function prefetchArtifactImage(
+  event
+) {
+
+  const card =
+    event.target.closest(
+      ".client-artifact-card"
+    );
+
+
+  if (!card) {
+
+    return;
+
+  }
+
+
+  const button =
+    card.querySelector(
+      ".view-artifact-button"
+    );
+
+
+  const artifact =
+    artifacts.find(
+      item =>
+        item.id ===
+        button?.dataset.artifactId
+    );
+
+
+  if (
+    artifact?.hasImage &&
+    !artifact.imageData
+  ) {
+
+    fetchFullImage(
+      artifact.id
+    ).catch(
+      () => {}
+    );
+
+  }
+
+}
+
+
+clientArtifactGallery?.addEventListener(
+  "pointerover",
+  prefetchArtifactImage
+);
+
+
+clientArtifactGallery?.addEventListener(
+  "focusin",
+  prefetchArtifactImage
+);
+
+
+clientArtifactGallery?.addEventListener(
+  "touchstart",
+  prefetchArtifactImage,
+  {
+    passive: true
+  }
+);
+
+
+// =========================================================
 // OPEN ARTIFACT MODAL
 // =========================================================
 
@@ -1380,7 +1520,13 @@ async function openArtifactModal(
   // IMAGE
   // =======================================================
 
+  // ADDED (6/7): kung nasa cache na ang buong larawan,
+  // iyon agad ang gamitin (hindi na malabo)
+
   const imageSource =
+    fullImageCache.get(
+      artifact.id
+    ) ||
     getArtifactImageSource(
       artifact
     );
