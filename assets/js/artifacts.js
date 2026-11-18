@@ -69,8 +69,9 @@ const TARGET_DATA_URL_LENGTH =
 
 
 // ADDED: laki ng thumbnail na nasa artifact document
+// (360 = sapat ang linaw sa card ng client, mga 15-25 KB bawat isa)
 const THUMBNAIL_DIMENSION =
-  220;
+  360;
 
 
 // ADDED: hiwalay na collection para sa buong larawan
@@ -5114,7 +5115,7 @@ onAuthStateChanged(
       updateRemoveImageButton();
 
 
-      
+      // Ipakita agad ang page (hindi na hinihintay ang data).
 
       if (pageLoader) {
 
@@ -5131,7 +5132,8 @@ onAuthStateChanged(
       ]);
 
 
-     
+      // I-render ulit para lumabas ang tamang buttons
+      // ayon sa role (halimbawa Delete para sa admin).
 
       if (artifacts.length) {
 
