@@ -13,6 +13,8 @@
   <!-- Styles -->
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/homepage.css">
+  <!-- ADDED (1/6): Styles ng public artifact collection -->
+  <link rel="stylesheet" href="assets/css/collection.css">
 </head>
 
 <body>
@@ -51,6 +53,11 @@
 
         <a href="#home" class="nav-link active">
           Home
+        </a>
+
+        <!-- ADDED (2/6): Collection link -->
+        <a href="#collection" class="nav-link">
+          Collection
         </a>
 
         <a href="#about" class="nav-link">
@@ -117,6 +124,8 @@
     <div class="mobile-menu" id="mobileMenu">
 
       <a href="#home">Home</a>
+      <!-- ADDED (2/6): Collection link -->
+      <a href="#collection">Collection</a>
       <a href="#about">About</a>
       <a href="#features">System</a>
       <a href="#preservation">Preservation</a>
@@ -175,6 +184,10 @@
 
           <div class="hero-buttons">
 
+            <!-- ADDED (3/6): Browse Collection button -->
+            <a href="#collection" class="button button-primary">
+              Browse Collection
+            </a>
 
 
             <a href="login.html" class="button button-secondary">
@@ -339,6 +352,199 @@
       </div>
 
     </section>
+
+
+
+    <!-- =======================================================
+         ADDED (4/6): PUBLIC ARTIFACT COLLECTION
+    ======================================================== -->
+    <section class="section collection-section" id="collection">
+
+      <div class="container">
+
+        <div class="collection-header">
+
+          <div class="section-heading">
+
+            <span class="section-kicker">
+              Digital Collection
+            </span>
+
+            <h2>
+              Explore the museum's
+              <span>artifact collection.</span>
+            </h2>
+
+          </div>
+
+          <p class="collection-intro">
+            Browse the artifacts preserved by Museo de Lucena.
+            Select any artifact to view its photograph, description,
+            and historical background.
+          </p>
+
+        </div>
+
+
+        <div class="collection-toolbar">
+
+          <label class="collection-search">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6"></circle>
+              <path d="M16 16l5 5"></path>
+            </svg>
+
+            <input
+              type="search"
+              id="publicSearch"
+              placeholder="Search artifact name, origin, description..."
+              autocomplete="off"
+              aria-label="Search artifacts"
+            >
+
+          </label>
+
+
+          <select
+            id="publicCategory"
+            class="collection-select"
+            aria-label="Filter by category"
+          >
+            <option value="">All Categories</option>
+          </select>
+
+
+          <button
+            type="button"
+            class="collection-reset"
+            id="publicReset"
+          >
+            Reset
+          </button>
+
+        </div>
+
+
+        <div class="collection-status">
+          <span id="publicCount">Loading...</span>
+        </div>
+
+
+        <div class="collection-grid" id="publicGrid">
+
+          <div class="collection-message">
+            Loading artifacts...
+          </div>
+
+        </div>
+
+
+        <div class="collection-more">
+
+          <button
+            type="button"
+            class="collection-load-more"
+            id="publicLoadMore"
+            hidden
+          >
+            Load more artifacts
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ARTIFACT DETAILS MODAL -->
+    <div
+      class="collection-modal"
+      id="publicModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pmName"
+    >
+
+      <div class="collection-modal-card">
+
+        <div class="collection-modal-head">
+
+          <div>
+            <span id="pmAccession"></span>
+            <h2 id="pmName">Artifact</h2>
+          </div>
+
+          <button
+            type="button"
+            class="collection-modal-close"
+            id="publicModalClose"
+            aria-label="Close artifact details"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="collection-modal-layout">
+
+          <div class="collection-modal-image">
+
+            <img id="pmImage" alt="Artifact image">
+
+            <div
+              class="collection-modal-placeholder"
+              id="pmPlaceholder"
+            >
+              M
+            </div>
+
+          </div>
+
+
+          <div class="collection-facts">
+
+            <div class="collection-fact">
+              <span>Category</span>
+              <strong id="pmCategory">—</strong>
+            </div>
+
+            <div class="collection-fact">
+              <span>Condition</span>
+              <strong id="pmCondition">—</strong>
+            </div>
+
+            <div class="collection-fact">
+              <span>Origin</span>
+              <strong id="pmOrigin">—</strong>
+            </div>
+
+            <div class="collection-fact">
+              <span>Date Acquired</span>
+              <strong id="pmDate">—</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="collection-modal-text">
+          <h4>Description</h4>
+          <p id="pmDescription">—</p>
+        </div>
+
+
+        <div class="collection-modal-text">
+          <h4>Historical Background</h4>
+          <p id="pmHistory">—</p>
+        </div>
+
+      </div>
+
+    </div>
 
 
 
@@ -855,6 +1061,7 @@
         <span>
           Lucena City, Quezon Province
         </span>
+
       </div>
 
     </div>
@@ -874,6 +1081,10 @@
 
   </footer>
 
+
+
+  <!-- ADDED (5/6): Public artifact collection script -->
+  <script type="module" src="assets/js/public-collection.js"></script>
 
 
   <script>
